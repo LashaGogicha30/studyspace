@@ -61,10 +61,11 @@ class ReservationService:
         self.rooms = RoomRepository(conn)
         self.reservations = ReservationRepository(conn)
 
-    def search(self, start, duration, attendees=1, equipment_ids=()):
+    def search(self, start, duration, attendees=1, equipment_ids=(), only_free=False):
         """პოულობს შესაფერის ოთახებს და თითოეულისთვის დღის განრიგს აბრუნებს.
 
         თავისუფალი ოთახები სიაში პირველია; დაკავებულს უახლოესი თავისუფალი დრო ახლავს.
+        only_free=True დაკავებულ ოთახებს საერთოდ არ აბრუნებს.
         """
         end = self._validate_time(start, duration)
         opens, closes = opening_hours(start.date())
@@ -83,6 +84,8 @@ class ReservationService:
                 continue
             taken = busy.get(room.id, [])
             is_free = not self._overlaps(taken, start, end)
+            if only_free and not is_free:
+                continue
             results.append(RoomAvailability(
                 room=room, is_free=is_free,
                 slots=self._slots(taken, opens, closes, start, end),

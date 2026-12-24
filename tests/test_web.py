@@ -80,3 +80,23 @@ def test_admin_adds_room_and_reopens_blocked_one(browser):
                  reason="რემონტი")
     done = browser.post("/admin/blocks/1/delete", page="/admin/rooms")
     assert "დახურული ოთახი არ არის" in done.get_data(as_text=True)
+
+
+def test_only_free_choice_stays_checked(browser):
+    browser.login("nino")
+    url = "/rooms?day=2026-03-02&time=10:00&duration=60&attendees=1"
+    checked = 'name="only_free" value="1" checked'
+    assert checked in browser.get(url + "&only_free=1").get_data(as_text=True)
+    assert checked not in browser.get(url).get_data(as_text=True)
+
+
+def test_report_csv_opens_in_excel_and_is_admin_only(browser):
+    browser.login("admin", "admin-demo")
+    browser.post("/admin/rooms/new", name="=1+1", building="ახალი", floor=1, capacity=5)
+    answer = browser.get("/admin/report.csv?days=7")
+    assert answer.data.startswith(b"\xef\xbb\xbf") and answer.mimetype == "text/csv"
+    text = answer.data.decode("utf-8-sig")
+    assert text.startswith("ოთახი,") and "'=1+1," in text
+    browser.post("/logout", page="/admin/rooms")
+    browser.login("nino")
+    assert browser.get("/admin/report.csv").status_code == 403

@@ -16,11 +16,12 @@
     {% endfor %}
   </fieldset>
   <button class="primary">ძებნა</button>
+  <label class="check"><input type="checkbox" name="only_free" value="1" {% if only_free %}checked{% endif %}> მხოლოდ თავისუფალი</label>
 </form>
 
 {% if results %}
 <div class="results-head">
-  <h2>{{ start|day }}, {{ start|clock }} · თავისუფალია {{ results|selectattr('is_free')|list|length }} ოთახი {{ results|length }}-დან</h2>
+  <h2>{{ start|day }}, {{ start|clock }} · თავისუფალია {{ results|selectattr('is_free')|list|length }} ოთახი{% if not only_free %} {{ results|length }}-დან{% endif %}</h2>
   <ul class="legend" aria-hidden="true"><li class="free">თავისუფალი</li><li class="busy">დაკავებული</li><li class="blocked">დახურული</li><li class="chosen">არჩეული დრო</li></ul>
 </div>
 <ul class="rooms">
@@ -47,6 +48,6 @@
   {% endfor %}
 </ul>
 {% else %}
-<p class="empty">ასეთი ოთახი ვერ მოიძებნა. შეამცირეთ ადამიანების რაოდენობა ან მოხსენით აღჭურვილობის ფილტრი.</p>
+<p class="empty">ასეთი ოთახი ვერ მოიძებნა. {% if only_free %}მოხსენით „მხოლოდ თავისუფალი“, რომ დაკავებული ოთახების უახლოესი დრო ნახოთ. {% endif %}შეამცირეთ ადამიანების რაოდენობა ან მოხსენით აღჭურვილობის ფილტრი.</p>
 {% endif %}
 {% endblock %}

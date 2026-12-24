@@ -48,6 +48,7 @@ legend { font-weight: 600; font-size: .9rem; padding: 0; margin-bottom: .25rem; 
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 .filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; align-items: end; }
 .filters fieldset { grid-column: 1 / 4; }
+.filters > .check { grid-column: 1 / -1; }
 .flash { padding: .75rem 1rem; border-radius: 8px; background: #d9ece2; font-weight: 600; }
 .flash.error, .warning { background: #fbe4e1; color: #6f180f; }
 .warning { padding: 1rem; border-radius: 8px; }

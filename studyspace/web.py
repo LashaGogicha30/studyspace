@@ -1,5 +1,7 @@
 """HTTP ფენა: მარშრუტები, სესია, CSRF დაცვა და შაბლონები."""
 
+import csv
+import io
 import secrets
 from datetime import datetime, timedelta
 from functools import wraps
@@ -152,18 +154,19 @@ def search():
     duration = _int("duration", 60)
     attendees = max(1, _int("attendees", 1))
     equipment_ids = request.args.getlist("equipment", type=int)
+    only_free = "only_free" in request.args
     try:
         if "day" in request.args:
             start = _parse_start()
         results = ReservationService(get_db(), current).search(
-            start, duration, attendees, equipment_ids)
+            start, duration, attendees, equipment_ids, only_free)
     except BookingError as error:
         flash(str(error), "error")
     opens, closes = opening_hours(current.date())
     times = [opens + timedelta(minutes=30 * i) for i in range(int((closes - opens).seconds / 1800))]
     return render_template(
         "search.html", results=results, start=start, duration=duration, attendees=attendees,
-        chosen_equipment=equipment_ids, equipment=RoomRepository(get_db()).list_equipment(),
+        chosen_equipment=equipment_ids, only_free=only_free, equipment=RoomRepository(get_db()).list_equipment(),
         durations=DURATIONS, times=times, min_day=current.date(),
         max_day=current.date() + timedelta(days=MAX_DAYS_AHEAD))
 
@@ -311,6 +314,32 @@ def admin_reopen(block_id):
 @role_required("admin")
 def admin_report():
     """ოთახების დატვირთვის ანგარიში 7 ან 30 დღეზე."""
-    days = 30 if _int("days", 7) == 30 else 7
+    days = _report_days()
     return render_template(
         "admin_report.html", rows=RoomService(get_db(), now()).usage_report(days), days=days)
+
+
+@bp.get("/admin/report.csv")
+@role_required("admin")
+def admin_report_csv():
+    """დატვირთვის ანგარიში CSV ფაილად, Excel-ისთვის."""
+    days = _report_days()
+    buffer = io.StringIO()
+    writer = csv.writer(buffer)
+    writer.writerow(["ოთახი", "დატვირთვა (%)", "საათი", "ჯავშანი", "გაუქმდა", "არ მოვიდა"])
+    for row in RoomService(get_db(), now()).usage_report(days):
+        writer.writerow([_csv_text(row["name"]), row["percent"], f"{row['minutes'] / 60:.1f}",
+                         row["total"], row["cancelled"], row["no_shows"]])
+    # utf-8-sig: BOM-ის გარეშე Excel ქართულ ტექსტს არასწორად ხსნის
+    return current_app.response_class(
+        buffer.getvalue().encode("utf-8-sig"), mimetype="text/csv",
+        headers={"Content-Disposition": f"attachment; filename=studyspace-report-{days}.csv"})
+
+
+def _report_days():
+    return 30 if _int("days", 7) == 30 else 7
+
+
+def _csv_text(text):
+    # აპოსტროფი Excel-ს უშლის, რომ ტექსტი ფორმულად შეასრულოს
+    return f"'{text}" if text.startswith(("=", "+", "-", "@", "\t", "\r")) else text

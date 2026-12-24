@@ -80,6 +80,12 @@ def test_search_filters_and_suggests_next_free_time(booking, users):
     assert sum(s["state"] == "busy" for s in results[1].slots) == 3
 
 
+def test_only_free_hides_occupied_rooms(booking, users):
+    book(booking(), users["nino"], room_id=1)
+    names = [r.room.name for r in booking().search(TEN, 60, only_free=True)]
+    assert "A-101" not in names and "A-204" in names
+
+
 def test_cancel_frees_the_room_and_only_owner_can_cancel(booking, users):
     reservation_id = book(booking(), users["nino"])
     with pytest.raises(BookingError, match="ვერ მოიძებნა"):

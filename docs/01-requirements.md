@@ -85,7 +85,7 @@
 | ID | მოთხოვნა | UC | ტესტი |
 |---|---|---|---|
 | FR-1 | სისტემა მომხმარებელს ელფოსტითა და პაროლით უშვებს და გვერდებს როლის მიხედვით ზღუდავს. | ყველა | `test_wrong_password_and_roles` |
-| FR-2 | სისტემა ოთახებს ფილტრავს დროის, ტევადობისა და აღჭურვილობის მიხედვით. | UC-1 | `test_search_filters_and_suggests_next_free_time` |
+| FR-2 | სისტემა ოთახებს ფილტრავს დროის, ტევადობისა და აღჭურვილობის მიხედვით; სურვილისამებრ მხოლოდ თავისუფალს აჩვენებს. | UC-1 | `test_search_filters_and_suggests_next_free_time`, `test_only_free_hides_occupied_rooms` |
 | FR-3 | დაკავებული ოთახისთვის სისტემა უახლოეს თავისუფალ დროს სთავაზობს. | UC-1 | `test_search_filters_and_suggests_next_free_time` |
 | FR-4 | ჯავშანი არის 30–180 წუთი, 30-წუთიანი ბიჯით, 08:00–22:00 საათებში და მაქსიმუმ 14 დღით ადრე. | UC-1 | `test_invalid_time_is_rejected`, `test_boundary_times_are_accepted` |
 | FR-5 | ერთ ოთახში აქტიური ჯავშნები ერთმანეთს ვერ გადაფარავს. | UC-1 | `test_overlapping_booking_is_rejected`, `test_database_itself_rejects_overlap` |
@@ -94,7 +94,7 @@
 | FR-8 | მისვლა დასტურდება დაწყებიდან ±15 წუთში; სხვა შემთხვევაში ოთახი თავისუფლდება. | UC-2 | `test_check_in_window`, `test_no_show_releases_room` |
 | FR-9 | ადმინისტრატორი ამატებს და ცვლის ოთახებს, აღჭურვილობასა და ხელმისაწვდომობას. | UC-3 | `test_room_name_is_unique_and_equipment_is_saved` |
 | FR-10 | ადმინისტრატორი ოთახს ხურავს; გასაუქმებელი ჯავშნები წინასწარ დასტურდება. | UC-3 | `test_block_requires_confirmation_then_cancels_with_reason` |
-| FR-11 | სისტემა ითვლის ოთახების დატვირთვას 7 ან 30 დღეზე. | UC-3 | `test_usage_report_counts_hours` |
+| FR-11 | სისტემა ითვლის ოთახების დატვირთვას 7 ან 30 დღეზე და CSV ფაილად აძლევს ადმინისტრატორს. | UC-3 | `test_usage_report_counts_hours`, `test_report_csv_opens_in_excel_and_is_admin_only` |
 
 ## არაფუნქციური მოთხოვნები
 
