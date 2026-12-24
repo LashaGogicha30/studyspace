@@ -1,5 +1,6 @@
 """სცენარები HTTP-ით თავიდან ბოლომდე და უსაფრთხოება."""
 
+import re
 from datetime import datetime
 
 
@@ -92,6 +93,17 @@ def test_only_free_hides_occupied_rooms_and_says_how_many(browser):
     assert "დამალულია 1 დაკავებული ოთახი" in page
 
 
+def test_only_free_explains_when_everything_is_occupied(browser):
+    browser.login("nino")
+    browser.post("/rooms/7/book", page="/rooms/7/book?start=2026-03-02T10:00",
+                 start="2026-03-02T10:00", duration=60, attendees=15, purpose="სემინარი")
+    page = browser.get("/rooms?day=2026-03-02&time=10:00&duration=60&attendees=15"
+                       "&equipment=4&only_free=1").get_data(as_text=True)
+    assert "ყველა შესაფერისი ოთახი დაკავებულია (1)" in page
+    link = re.search(r'href="([^"]+)">ყველას ჩვენება', page).group(1)
+    assert "attendees=15" in link and "equipment=4" in link and "only_free" not in link
+
+
 def test_only_free_choice_stays_checked(browser):
     browser.login("nino")
     url = "/rooms?day=2026-03-02&time=10:00&duration=60&attendees=1"
@@ -116,7 +128,8 @@ def test_report_csv_totals(browser, booking, users):
         booking().create(users[name], room_id, datetime(2026, 3, 2, 10, 0), 90, 1, "სემინარი")
     browser.login("admin", "admin-demo")
     last = browser.get("/admin/report.csv?days=7").data.decode("utf-8-sig").splitlines()[-1]
-    assert last.split(",")[2:] == ["3.0", "2", "0", "0"]
+    # 180 წუთი 7 ოთახის 7 დღეზე 0.4%-ია; დამრგვალებული პროცენტების საშუალო 1-ს მოგვცემდა
+    assert last.split(",")[1:] == ["0", "3.0", "2", "0", "0"]
 
 
 def test_report_csv_is_admin_only(browser):

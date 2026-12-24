@@ -336,8 +336,8 @@ def admin_report_csv():
         writer.writerow([_csv_text(row["name"]), row["percent"], f"{row['minutes'] / 60:.1f}",
                          row["total"], row["cancelled"], row["no_shows"]])
     total = {key: sum(row[key] for row in rows)
-             for key in ("percent", "minutes", "total", "cancelled", "no_shows")}
-    writer.writerow(["სულ (დატვირთვა: საშუალო)", round(total["percent"] / max(len(rows), 1)),
+             for key in ("minutes", "available", "total", "cancelled", "no_shows")}
+    writer.writerow(["სულ (დატვირთვა: საშუალო)", round(100 * total["minutes"] / max(total["available"], 1)),
                      f"{total['minutes'] / 60:.1f}", total["total"], total["cancelled"],
                      total["no_shows"]])
     # utf-8-sig: BOM-ის გარეშე Excel ქართულ ტექსტს არასწორად ხსნის

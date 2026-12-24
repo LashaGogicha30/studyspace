@@ -260,5 +260,5 @@ class RoomService:
         start = end - timedelta(days=days)
         opens, closes = opening_hours(self.now.date())
         available = days * (closes - opens).total_seconds() / 60
-        return [{**row, "percent": round(100 * row["minutes"] / available)}
+        return [{**row, "available": available, "percent": round(100 * row["minutes"] / available)}
                 for row in self.reservations.usage(start, end)]
