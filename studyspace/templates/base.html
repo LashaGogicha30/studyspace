@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ka">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} · StudySpace</title>
+  <link rel="icon" href="{{ url_for('static', filename='icon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="{{ url_for('web.home') }}">StudySpace</a>
+    {% if user %}
+    <nav aria-label="მთავარი მენიუ">
+      {% for endpoint, label in ([('web.admin_rooms', 'ოთახები'), ('web.admin_report', 'დატვირთვა')] if user.is_admin
+                                 else [('web.search', 'ოთახის ძებნა'), ('web.my_reservations', 'ჩემი ჯავშნები')]) %}
+      <a href="{{ url_for(endpoint) }}" {% if request.endpoint == endpoint %}aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+    <form class="who" method="post" action="{{ url_for('web.logout') }}">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <span>{{ user.full_name }}</span><button class="link">გასვლა</button>
+    </form>
+    {% endif %}
+  </header>
+  <main>
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+    <p class="flash {{ category }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</p>
+    {% endfor %}
+    {% block main %}{% endblock %}
+  </main>
+</body>
+</html>

@@ -1,0 +1,82 @@
+"""სცენარები HTTP-ით თავიდან ბოლომდე და უსაფრთხოება."""
+
+from datetime import datetime
+
+
+def test_student_scenario_book_and_check_in(browser, clock):
+    browser.login("nino")
+    page = browser.get("/rooms?day=2026-03-02&time=10:00&duration=60&attendees=3").get_data(as_text=True)
+    assert "A-101" in page and "B-015" not in page  # B-015 ორადგილიანია
+
+    url = "/rooms/1/book?start=2026-03-02T10:00&duration=60&attendees=3"
+    done = browser.post(
+        "/rooms/1/book", page=url, start="2026-03-02T10:00", duration=60, attendees=3, purpose="სემინარი")
+    assert "ოთახი A-101 დაჯავშნილია" in done.get_data(as_text=True)
+
+    clock.now = datetime(2026, 3, 2, 10, 5)
+    done = browser.post("/reservations/1/check_in", page="/reservations")
+    assert "მისვლა დადასტურდა" in done.get_data(as_text=True)
+
+
+def test_admin_scenario_block_with_confirmation(browser):
+    browser.login("nino")
+    browser.post("/rooms/1/book", page="/rooms/1/book?start=2026-03-02T10:00",
+                 start="2026-03-02T10:00", duration=60, attendees=2, purpose="სემინარი")
+    browser.post("/logout", page="/rooms")
+    browser.login("admin", "admin-demo")
+    form = {"start": "2026-03-02T09:00", "end": "2026-03-02T12:00", "reason": "რემონტი"}
+    first = browser.post("/admin/rooms/1/block", **form)
+    assert first.status_code == 409 and "ნინო ბერიძე" in first.get_data(as_text=True)
+    second = browser.post("/admin/rooms/1/block", confirmed=1, **form)
+    assert "ოთახი A-101 დაიხურა" in second.get_data(as_text=True)
+
+
+def test_wrong_password_and_roles(browser):
+    assert browser.login("nino", "wrong").status_code == 401
+    assert browser.get("/rooms").status_code == 302
+    browser.login("nino")
+    assert browser.get("/admin/rooms").status_code == 403
+
+
+def test_post_without_csrf_token_is_rejected(browser):
+    browser.login("nino")
+    assert browser.client.post("/logout").status_code == 400
+
+
+def test_malformed_input_does_not_crash(browser):
+    browser.login("nino")
+    for url in ("/rooms?day=abc&time=1", "/rooms?day=2026-03-02&time=10:00&duration=x&attendees=-5",
+                "/rooms/1/book?start=bad", "/rooms?day=9999-12-31&time=21:30&duration=60"):
+        assert browser.client.get(url, follow_redirects=True).status_code == 200
+
+
+def test_all_pages_render(browser):
+    browser.login("admin", "admin-demo")
+    for url in ("/admin/rooms", "/admin/rooms/new", "/admin/rooms/1", "/admin/report?days=30"):
+        assert browser.get(url).status_code == 200
+
+
+def test_occupied_slot_shows_message_and_keeps_form(browser):
+    form = {"start": "2026-03-02T10:00", "duration": 60, "attendees": 2, "purpose": "სემინარი"}
+    page = "/rooms/1/book?start=2026-03-02T10:00"
+    browser.login("nino")
+    browser.post("/rooms/1/book", page=page, **form)
+    browser.post("/logout", page="/rooms")
+    browser.login("giorgi")
+    answer = browser.post("/rooms/1/book", page=page, **form)
+    assert answer.status_code == 409
+    assert "უკვე დაკავებულია" in answer.get_data(as_text=True)
+    assert 'value="სემინარი"' in answer.get_data(as_text=True)
+
+
+def test_admin_adds_room_and_reopens_blocked_one(browser):
+    browser.login("admin", "admin-demo")
+    saved = browser.post("/admin/rooms/new", name="D-1", building="ახალი", floor=1, capacity=5,
+                         is_active="on", equipment=1)
+    assert "D-1" in saved.get_data(as_text=True)
+    assert browser.post("/admin/rooms/new", name="D-1", building="ახალი", floor=1,
+                        capacity=5).status_code == 409
+    browser.post("/admin/rooms/1/block", start="2026-03-02T09:00", end="2026-03-02T12:00",
+                 reason="რემონტი")
+    done = browser.post("/admin/blocks/1/delete", page="/admin/rooms")
+    assert "დახურული ოთახი არ არის" in done.get_data(as_text=True)

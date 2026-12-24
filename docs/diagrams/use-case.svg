@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 620" font-family="Noto Sans Georgian, Segoe UI, sans-serif" font-size="15"><rect width="980" height="620" fill="#fff"/><rect x="215" y="20" width="550" height="580" rx="8" fill="#f3f7f5" stroke="#1d4a3c"/><text x="490" y="48" text-anchor="middle" font-weight="700" font-size="17">StudySpace</text>
+<defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0L9 4L0 8" fill="none" stroke="#56665f"/></marker></defs>
+<path d="M112 165L233 110" stroke="#56665f" stroke-width="1.5" fill="none"/>
+<path d="M112 165L233 290" stroke="#56665f" stroke-width="1.5" fill="none"/>
+<path d="M868 500L747 440" stroke="#56665f" stroke-width="1.5" fill="none"/>
+<path d="M868 500L747 545" stroke="#56665f" stroke-width="1.5" fill="none"/>
+<path d="M868 250L747 275" stroke="#56665f" stroke-width="1.5" fill="none"/>
+<path d="M345 143L345 167" stroke="#56665f" stroke-width="1.5" fill="none" stroke-dasharray="6 4" marker-end="url(#a)"/>
+<text x="355" y="160" font-size="13" fill="#56665f">«include»</text>
+<path d="M560 190L446 125" stroke="#56665f" stroke-width="1.5" fill="none" stroke-dasharray="6 4" marker-end="url(#a)"/>
+<text x="520" y="150" font-size="13" fill="#56665f">«extend»</text>
+<path d="M525 275L457 290" stroke="#56665f" stroke-width="1.5" fill="none" stroke-dasharray="6 4" marker-end="url(#a)"/>
+<text x="462" y="268" font-size="13" fill="#56665f">«extend»</text>
+<path d="M405 362L370 322" stroke="#56665f" stroke-width="1.5" fill="none" stroke-dasharray="6 4" marker-end="url(#a)"/>
+<text x="400" y="340" font-size="13" fill="#56665f">«extend»</text>
+<path d="M525 440L457 440" stroke="#56665f" stroke-width="1.5" fill="none" stroke-dasharray="6 4" marker-end="url(#a)"/>
+<text x="458" y="428" font-size="13" fill="#56665f">«include»</text>
+<ellipse cx="345" cy="110" rx="112" ry="33" fill="#fff" stroke="#1d4a3c" stroke-width="1.8"/>
+<text x="345" y="106" text-anchor="middle" font-size="14">UC-1. ოთახის</text>
+<text x="345" y="124" text-anchor="middle" font-size="14">პოვნა და დაჯავშნა</text>
+<ellipse cx="345" cy="200" rx="112" ry="33" fill="#fff" stroke="#1d4a3c" stroke-width="1.8"/>
+<text x="345" y="205" text-anchor="middle" font-size="14">წესების შემოწმება</text>
+<ellipse cx="640" cy="205" rx="118" ry="33" fill="#fff" stroke="#1d4a3c" stroke-width="1.8"/>
+<text x="640" y="201" text-anchor="middle" font-size="14">უახლოესი თავისუფალი</text>
+<text x="640" y="219" text-anchor="middle" font-size="14">დროის შეთავაზება</text>
+<ellipse cx="345" cy="290" rx="112" ry="33" fill="#fff" stroke="#1d4a3c" stroke-width="1.8"/>
+<text x="345" y="286" text-anchor="middle" font-size="14">UC-2. საკუთარი</text>
+<text x="345" y="304" text-anchor="middle" font-size="14">ჯავშნის მართვა</text>
+<ellipse cx="637" cy="285" rx="112" ry="33" fill="#fff" stroke="#1d4a3c" stroke-width="1.8"/>
+<text x="637" y="281" text-anchor="middle" font-size="14">ვადაგასული ჯავშნის</text>
+<text x="637" y="299" text-anchor="middle" font-size="14">გახსნა</text>
+<ellipse cx="440" cy="380" rx="100" ry="33" fill="#fff" stroke="#1d4a3c" stroke-width="1.8"/>
+<text x="440" y="385" text-anchor="middle" font-size="14">ჯავშნის გაუქმება</text>
+<ellipse cx="637" cy="440" rx="112" ry="33" fill="#fff" stroke="#1d4a3c" stroke-width="1.8"/>
+<text x="637" y="436" text-anchor="middle" font-size="14">UC-3. ოთახის</text>
+<text x="637" y="454" text-anchor="middle" font-size="14">დროებითი დახურვა</text>
+<ellipse cx="345" cy="455" rx="112" ry="33" fill="#fff" stroke="#1d4a3c" stroke-width="1.8"/>
+<text x="345" y="451" text-anchor="middle" font-size="14">კონფლიქტების</text>
+<text x="345" y="469" text-anchor="middle" font-size="14">შემოწმება</text>
+<ellipse cx="637" cy="545" rx="112" ry="33" fill="#fff" stroke="#1d4a3c" stroke-width="1.8"/>
+<text x="637" y="541" text-anchor="middle" font-size="14">ოთახებისა და</text>
+<text x="637" y="559" text-anchor="middle" font-size="14">დატვირთვის ნახვა</text>
+<g stroke="#16241f" stroke-width="2" fill="none"><circle cx="90" cy="140" r="13"/><path d="M90 153v34M68 166h44M90 187l-18 28M90 187l18 28"/></g><text x="90" y="238" text-anchor="middle">სტუდენტი</text>
+<g stroke="#16241f" stroke-width="2" fill="none"><circle cx="890" cy="475" r="13"/><path d="M890 488v34M868 501h44M890 522l-18 28M890 522l18 28"/></g><text x="890" y="573" text-anchor="middle">ადმინისტრატორი</text>
+<g stroke="#16241f" stroke-width="2" fill="none"><circle cx="890" cy="225" r="13"/><path d="M890 238v34M868 251h44M890 272l-18 28M890 272l18 28"/></g><text x="890" y="323" text-anchor="middle">დრო</text>
+</svg>

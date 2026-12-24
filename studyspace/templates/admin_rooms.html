@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}ოთახები{% endblock %}
+{% block main %}
+<div class="results-head"><h1>ოთახები</h1><a class="button primary" href="{{ url_for('web.admin_room') }}">ოთახის დამატება</a></div>
+<div class="scroll"><table>
+  <thead><tr><th>ოთახი</th><th>მდებარეობა</th><th class="num">ადგილი</th><th>აღჭურვილობა</th><th></th></tr></thead>
+  <tbody>{% for r in rooms %}
+    <tr><td><strong>{{ r.name }}</strong>{% if not r.is_active %} <span class="status cancelled">გამორთული</span>{% endif %}</td>
+      <td>{{ r.building }}, სართული {{ r.floor }}</td><td class="num">{{ r.capacity }}</td><td>{{ r.equipment.values()|join(', ') or '–' }}</td>
+      <td class="row-actions"><a href="{{ url_for('web.admin_room', room_id=r.id) }}">რედაქტირება</a> <a href="{{ url_for('web.admin_block', room_id=r.id) }}">დახურვა</a></td></tr>
+  {% endfor %}</tbody>
+</table></div>
+<h2>დროებით დახურული</h2>
+{% if blocks %}
+<ul class="bookings">
+  {% for b in blocks %}
+  <li>
+    <div class="when"><strong>{{ b.room_name }}</strong><span>{{ b.reason }}</span></div>
+    <div>{{ b.starts_at|day }}, {{ b.starts_at|clock }} – {{ b.ends_at|day }}, {{ b.ends_at|clock }}</div>
+    <form method="post" action="{{ url_for('web.admin_reopen', block_id=b.id) }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button>გახსნა</button></form>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}<p class="empty">დახურული ოთახი არ არის.</p>{% endif %}
+{% endblock %}

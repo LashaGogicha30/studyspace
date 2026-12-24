@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}ოთახის დახურვა{% endblock %}
+{% block main %}
+<section class="narrow">
+  <h1>{{ room.name }}: დროებითი დახურვა</h1>
+  <form method="post" class="panel stack">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    {% if conflicts %}
+    <div class="warning" role="alert">
+      <p><strong>დახურვა {{ conflicts|length }} ჯავშანს გააუქმებს:</strong></p>
+      <ul>{% for r in conflicts %}<li>{{ r.starts_at|day }}, {{ r.starts_at|clock }}–{{ r.ends_at|clock }}, {{ r.user_name }}</li>{% endfor %}</ul>
+      <p>სტუდენტები მიზეზს თავიანთ ჯავშნებში ნახავენ.</p>
+    </div>
+    {% for r in conflicts %}<input type="hidden" name="confirmed" value="{{ r.id }}">{% endfor %}
+    {% endif %}
+    <label>დაწყება <input type="datetime-local" name="start" value="{{ form.start }}" required></label>
+    <label>დასრულება <input type="datetime-local" name="end" value="{{ form.end }}" required></label>
+    <label>მიზეზი <input name="reason" value="{{ form.reason }}" maxlength="120" placeholder="მაგ. პროექტორის შეკეთება" required></label>
+    <button class="{{ 'danger' if conflicts else 'primary' }}">{{ 'დახურვა და ჯავშნების გაუქმება' if conflicts else 'დახურვა' }}</button>
+  </form>
+  <p><a href="{{ url_for('web.admin_rooms') }}">ოთახების სია</a></p>
+</section>
+{% endblock %}

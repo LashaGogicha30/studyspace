@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}ოთახის ძებნა{% endblock %}
+{% block main %}
+<h1>ოთახის ძებნა</h1>
+<form class="panel filters" method="get">
+  <label>დღე <input type="date" name="day" value="{{ start.strftime('%Y-%m-%d') }}" min="{{ min_day }}" max="{{ max_day }}" required></label>
+  <label>დაწყება
+    <select name="time">{% for t in times %}<option {% if t|clock == start|clock %}selected{% endif %}>{{ t|clock }}</option>{% endfor %}</select></label>
+  <label>ხანგრძლივობა
+    <select name="duration">{% for d in durations %}<option value="{{ d }}" {% if d == duration %}selected{% endif %}>{{ d|duration }}</option>{% endfor %}</select></label>
+  <label>ადამიანი <input type="number" name="attendees" min="1" max="100" value="{{ attendees }}" required></label>
+  <fieldset>
+    <legend>აღჭურვილობა</legend>
+    {% for e in equipment %}
+    <label class="check"><input type="checkbox" name="equipment" value="{{ e.id }}" {% if e.id in chosen_equipment %}checked{% endif %}> {{ e.name }}</label>
+    {% endfor %}
+  </fieldset>
+  <button class="primary">ძებნა</button>
+</form>
+
+{% if results %}
+<div class="results-head">
+  <h2>{{ start|day }}, {{ start|clock }} · თავისუფალია {{ results|selectattr('is_free')|list|length }} ოთახი {{ results|length }}-დან</h2>
+  <ul class="legend" aria-hidden="true"><li class="free">თავისუფალი</li><li class="busy">დაკავებული</li><li class="blocked">დახურული</li><li class="chosen">არჩეული დრო</li></ul>
+</div>
+<ul class="rooms">
+  {% for item in results %}
+  <li class="room {% if not item.is_free %}taken{% endif %}">
+    <div class="room-info">
+      <h3>{{ item.room.name }}</h3>
+      <p>{{ item.room.building }}, სართული {{ item.room.floor }}</p>
+      <p>{{ item.room.capacity }} ადგილი</p>
+      <p class="muted">{{ item.room.equipment.values()|join(', ') or 'აღჭურვილობის გარეშე' }}</p>
+    </div>
+    <div class="day" aria-hidden="true">
+      <div class="cells">{% for s in item.slots %}<i class="{{ s.state }}{% if s.chosen %} chosen{% endif %}" title="{{ s.at|clock }}"></i>{% endfor %}</div>
+      <div class="hours"><span>08</span><span>12</span><span>16</span><span>20</span></div>
+    </div>
+    <div class="room-action">
+      {% if item.is_free %}
+      <a class="button primary" href="{{ url_for('web.book', room_id=item.room.id, start=start.strftime('%Y-%m-%dT%H:%M'), duration=duration, attendees=attendees) }}" aria-label="დაჯავშნა: {{ item.room.name }}">დაჯავშნა</a>
+      {% elif item.next_free %}
+      <a class="button" href="{{ url_for('web.search', day=start.strftime('%Y-%m-%d'), time=item.next_free|clock, duration=duration, attendees=attendees, equipment=chosen_equipment) }}" aria-label="{{ item.room.name }} თავისუფალია {{ item.next_free|clock }}-დან">{{ item.next_free|clock }}-დან</a>
+      {% else %}<span class="muted">ამ დღეს აღარ არის</span>{% endif %}
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="empty">ასეთი ოთახი ვერ მოიძებნა. შეამცირეთ ადამიანების რაოდენობა ან მოხსენით აღჭურვილობის ფილტრი.</p>
+{% endif %}
+{% endblock %}

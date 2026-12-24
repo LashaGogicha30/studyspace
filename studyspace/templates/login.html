@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}შესვლა{% endblock %}
+{% block main %}
+<section class="narrow">
+  <h1>შესვლა</h1>
+  <p class="muted">დაჯავშნეთ სასწავლო ოთახი უნივერსიტეტში.</p>
+  <form method="post" class="panel stack">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <label>ელფოსტა <input type="email" name="email" value="{{ email }}" autocomplete="username" required></label>
+    <label>პაროლი <input type="password" name="password" autocomplete="current-password" required></label>
+    <button class="primary">შესვლა</button>
+  </form>
+</section>
+{% endblock %}

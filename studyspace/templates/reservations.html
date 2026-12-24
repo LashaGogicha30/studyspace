@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}ჩემი ჯავშნები{% endblock %}
+{% macro action(r, name, label, cls='') %}
+<form method="post" action="{{ url_for('web.change_reservation', reservation_id=r.id, action=name) }}">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="{{ cls }}">{{ label }}</button>
+</form>
+{% endmacro %}
+{% block main %}
+<h1>ჩემი ჯავშნები</h1>
+{% if upcoming %}
+<ul class="bookings">
+  {% for r in upcoming %}
+  <li>
+    <div class="when"><strong>{{ r.starts_at|clock }}–{{ r.ends_at|clock }}</strong><span>{{ r.starts_at|day }}</span></div>
+    <div><strong>{{ r.room_name }}</strong> · {{ r.purpose }}<br><span class="status {{ r.status }}">{{ r.status_label }}</span></div>
+    <div class="actions">
+      {% if r.can_check_in(now) %}{{ action(r, 'check_in', 'მისვლის დადასტურება', 'primary') }}{% endif %}
+      {% if r.can_cancel(now) %}{{ action(r, 'cancel', 'გაუქმება') }}{% endif %}
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="empty">აქტიური ჯავშანი არ გაქვთ. <a href="{{ url_for('web.search') }}">მოძებნეთ ოთახი</a></p>
+{% endif %}
+{% if history %}
+<h2>ისტორია</h2>
+<div class="scroll"><table>
+  <thead><tr><th>დრო</th><th>ოთახი</th><th>მიზანი</th><th>სტატუსი</th></tr></thead>
+  <tbody>{% for r in history %}
+    <tr><td>{{ r.starts_at|day }}, {{ r.starts_at|clock }}–{{ r.ends_at|clock }}</td><td>{{ r.room_name }}</td><td>{{ r.purpose }}</td>
+      <td><span class="status {{ r.status }}">{{ r.status_label }}</span>{% if r.note %}<br><span class="muted">{{ r.note }}</span>{% endif %}</td></tr>
+  {% endfor %}</tbody>
+</table></div>
+{% endif %}
+{% endblock %}

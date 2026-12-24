@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ 'რედაქტირება' if room else 'ახალი ოთახი' }}{% endblock %}
+{% block main %}
+<section class="narrow">
+  <h1>{{ 'ოთახი ' ~ room.name if room else 'ახალი ოთახი' }}</h1>
+  <form method="post" class="panel stack">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <label>სახელი <input name="name" value="{{ form.name }}" maxlength="40" required></label>
+    <label>კორპუსი <input name="building" value="{{ form.building }}" maxlength="80" required></label>
+    <div class="pair">
+      <label>სართული <input type="number" name="floor" value="{{ form.floor }}" min="-3" max="30" required></label>
+      <label>ადგილი <input type="number" name="capacity" value="{{ form.capacity }}" min="1" max="100" required></label>
+    </div>
+    <fieldset><legend>აღჭურვილობა</legend>
+      {% for e in equipment %}<label class="check"><input type="checkbox" name="equipment" value="{{ e.id }}" {% if e.id in form.equipment %}checked{% endif %}> {{ e.name }}</label>{% endfor %}
+    </fieldset>
+    <label class="check"><input type="checkbox" name="is_active" {% if form.is_active %}checked{% endif %}> სტუდენტებს შეუძლიათ დაჯავშნა</label>
+    <button class="primary">შენახვა</button>
+  </form>
+  <p><a href="{{ url_for('web.admin_rooms') }}">ოთახების სია</a></p>
+</section>
+{% endblock %}

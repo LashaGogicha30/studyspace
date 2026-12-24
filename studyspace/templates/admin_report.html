@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}დატვირთვა{% endblock %}
+{% block main %}
+<div class="results-head"><h1>ოთახების დატვირთვა</h1>
+  <nav class="switch" aria-label="პერიოდი">{% for d in (7, 30) %}<a href="{{ url_for('web.admin_report', days=d) }}" {% if d == days %}aria-current="true"{% endif %}>{{ d }} დღე</a>{% endfor %}</nav></div>
+<p class="muted">დაკავებული საათების წილი სამუშაო დროში (08:00–22:00), ბოლო {{ days }} დღე.</p>
+<div class="scroll"><table>
+  <thead><tr><th>ოთახი</th><th>დატვირთვა</th><th class="num">საათი</th><th class="num">ჯავშანი</th><th class="num">გაუქმდა</th><th class="num">არ მოვიდა</th></tr></thead>
+  <tbody>{% for r in rows %}
+    <tr><td><strong>{{ r.name }}</strong></td><td><div class="bar"><span><i style="width: {{ r.percent }}%"></i></span>{{ r.percent }}%</div></td>
+      <td class="num">{{ '%.1f'|format(r.minutes / 60) }}</td><td class="num">{{ r.total }}</td><td class="num">{{ r.cancelled }}</td><td class="num">{{ r.no_shows }}</td></tr>
+  {% endfor %}</tbody>
+</table></div>
+{% endblock %}
