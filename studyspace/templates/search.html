@@ -21,9 +21,10 @@
 
 {% if results %}
 <div class="results-head">
-  <h2>{{ start|day }}, {{ start|clock }} · თავისუფალია {{ results|selectattr('is_free')|list|length }} ოთახი{% if not only_free %} {{ results|length }}-დან{% endif %}</h2>
+  <h2>{{ start|day }}, {{ start|clock }} · თავისუფალია {{ free_count }} ოთახი{% if not only_free %} {{ results|length }}-დან{% endif %}</h2>
   <ul class="legend" aria-hidden="true"><li class="free">თავისუფალი</li><li class="busy">დაკავებული</li><li class="blocked">დახურული</li><li class="chosen">არჩეული დრო</li></ul>
 </div>
+{% if hidden %}<p class="muted">დამალულია {{ hidden }} დაკავებული ოთახი. <a href="{{ url_for('web.search', day=start.strftime('%Y-%m-%d'), time=start|clock, duration=duration, attendees=attendees, equipment=chosen_equipment) }}">ყველას ჩვენება</a></p>{% endif %}
 <ul class="rooms">
   {% for item in results %}
   <li class="room {% if not item.is_free %}taken{% endif %}">
@@ -47,7 +48,9 @@
   </li>
   {% endfor %}
 </ul>
+{% elif hidden %}
+<p class="empty">ამ დროს ყველა შესაფერისი ოთახი დაკავებულია ({{ hidden }}). <a href="{{ url_for('web.search', day=start.strftime('%Y-%m-%d'), time=start|clock, duration=duration, attendees=attendees, equipment=chosen_equipment) }}">ყველას ჩვენება</a> და ნახეთ უახლოესი თავისუფალი დრო.</p>
 {% else %}
-<p class="empty">ასეთი ოთახი ვერ მოიძებნა. {% if only_free %}მოხსენით „მხოლოდ თავისუფალი“, რომ დაკავებული ოთახების უახლოესი დრო ნახოთ. {% endif %}შეამცირეთ ადამიანების რაოდენობა ან მოხსენით აღჭურვილობის ფილტრი.</p>
+<p class="empty">ასეთი ოთახი ვერ მოიძებნა. შეამცირეთ ადამიანების რაოდენობა ან მოხსენით აღჭურვილობის ფილტრი.</p>
 {% endif %}
 {% endblock %}

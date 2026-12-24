@@ -159,13 +159,15 @@ def search():
         if "day" in request.args:
             start = _parse_start()
         results = ReservationService(get_db(), current).search(
-            start, duration, attendees, equipment_ids, only_free)
+            start, duration, attendees, equipment_ids)
     except BookingError as error:
         flash(str(error), "error")
+    free = [item for item in results if item.is_free]
+    hidden = len(results) - len(free) if only_free else 0
     opens, closes = opening_hours(current.date())
     times = [opens + timedelta(minutes=30 * i) for i in range(int((closes - opens).seconds / 1800))]
     return render_template(
-        "search.html", results=results, start=start, duration=duration, attendees=attendees,
+        "search.html", results=free if only_free else results, free_count=len(free), hidden=hidden, start=start, duration=duration, attendees=attendees,
         chosen_equipment=equipment_ids, only_free=only_free, equipment=RoomRepository(get_db()).list_equipment(),
         durations=DURATIONS, times=times, min_day=current.date(),
         max_day=current.date() + timedelta(days=MAX_DAYS_AHEAD))
@@ -324,16 +326,24 @@ def admin_report():
 def admin_report_csv():
     """დატვირთვის ანგარიში CSV ფაილად, Excel-ისთვის."""
     days = _report_days()
+    rows = RoomService(get_db(), now()).usage_report(days)
+    last = now().date()
     buffer = io.StringIO()
     writer = csv.writer(buffer)
+    writer.writerow(["პერიოდი", f"{last - timedelta(days=days - 1)} – {last}"])
     writer.writerow(["ოთახი", "დატვირთვა (%)", "საათი", "ჯავშანი", "გაუქმდა", "არ მოვიდა"])
-    for row in RoomService(get_db(), now()).usage_report(days):
+    for row in rows:
         writer.writerow([_csv_text(row["name"]), row["percent"], f"{row['minutes'] / 60:.1f}",
                          row["total"], row["cancelled"], row["no_shows"]])
+    total = {key: sum(row[key] for row in rows)
+             for key in ("percent", "minutes", "total", "cancelled", "no_shows")}
+    writer.writerow(["სულ (დატვირთვა: საშუალო)", round(total["percent"] / max(len(rows), 1)),
+                     f"{total['minutes'] / 60:.1f}", total["total"], total["cancelled"],
+                     total["no_shows"]])
     # utf-8-sig: BOM-ის გარეშე Excel ქართულ ტექსტს არასწორად ხსნის
     return current_app.response_class(
         buffer.getvalue().encode("utf-8-sig"), mimetype="text/csv",
-        headers={"Content-Disposition": f"attachment; filename=studyspace-report-{days}.csv"})
+        headers={"Content-Disposition": f"attachment; filename=studyspace-{last}-{days}d.csv"})
 
 
 def _report_days():

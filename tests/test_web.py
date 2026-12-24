@@ -82,6 +82,16 @@ def test_admin_adds_room_and_reopens_blocked_one(browser):
     assert "დახურული ოთახი არ არის" in done.get_data(as_text=True)
 
 
+def test_only_free_hides_occupied_rooms_and_says_how_many(browser):
+    browser.login("nino")
+    browser.post("/rooms/1/book", page="/rooms/1/book?start=2026-03-02T10:00",
+                 start="2026-03-02T10:00", duration=60, attendees=2, purpose="სემინარი")
+    url = "/rooms?day=2026-03-02&time=10:00&duration=60&only_free=1"
+    page = browser.get(url).get_data(as_text=True)
+    assert "A-101" not in page and "A-204" in page
+    assert "დამალულია 1 დაკავებული ოთახი" in page
+
+
 def test_only_free_choice_stays_checked(browser):
     browser.login("nino")
     url = "/rooms?day=2026-03-02&time=10:00&duration=60&attendees=1"
@@ -90,13 +100,25 @@ def test_only_free_choice_stays_checked(browser):
     assert checked not in browser.get(url).get_data(as_text=True)
 
 
-def test_report_csv_opens_in_excel_and_is_admin_only(browser):
+def test_report_csv_opens_in_excel(browser):
     browser.login("admin", "admin-demo")
     browser.post("/admin/rooms/new", name="=1+1", building="ახალი", floor=1, capacity=5)
     answer = browser.get("/admin/report.csv?days=7")
     assert answer.data.startswith(b"\xef\xbb\xbf") and answer.mimetype == "text/csv"
     text = answer.data.decode("utf-8-sig")
-    assert text.startswith("ოთახი,") and "'=1+1," in text
-    browser.post("/logout", page="/admin/rooms")
+    lines = text.splitlines()
+    assert lines[0] == "პერიოდი,2026-02-24 – 2026-03-02"
+    assert lines[1].startswith("ოთახი,") and "'=1+1," in text
+
+
+def test_report_csv_totals(browser, booking, users):
+    for room_id, name in ((1, "nino"), (2, "giorgi")):
+        booking().create(users[name], room_id, datetime(2026, 3, 2, 10, 0), 90, 1, "სემინარი")
+    browser.login("admin", "admin-demo")
+    last = browser.get("/admin/report.csv?days=7").data.decode("utf-8-sig").splitlines()[-1]
+    assert last.split(",")[2:] == ["3.0", "2", "0", "0"]
+
+
+def test_report_csv_is_admin_only(browser):
     browser.login("nino")
     assert browser.get("/admin/report.csv").status_code == 403
